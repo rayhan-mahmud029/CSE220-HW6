@@ -31,52 +31,79 @@ int main(int argc, char *argv[]) {
     // flags to track missing values
     bool s_missing = false, r_missing = false, l_missing = false;
 
-    // 2. parse command line arguments
-    for (int i = 1; i < argc - 2; i++) {
+    // 2. parse command line arguments with getopt
+    opterr = 0;
+    optind = 1;
 
-        if (strcmp(argv[i], "-s") == 0) {
+    int opt;
+    while ((opt = getopt(argc, argv, ":s:r:l:w")) != -1) {
+
+        if (opt == 's') {
 
             if (s_flag) return DUPLICATE_ARGUMENT;
             s_flag = true;
 
-            if (i + 1 >= argc - 2 || argv[i + 1][0] == '-') {
+            if (optarg == NULL || optarg[0] == '-') {
                 s_missing = true;
             } else {
-                search = argv[++i];
+                search = optarg;
             }
         }
 
-        else if (strcmp(argv[i], "-r") == 0) {
+        else if (opt == 'r') {
 
             if (r_flag) return DUPLICATE_ARGUMENT;
             r_flag = true;
 
-            if (i + 1 >= argc - 2 || argv[i + 1][0] == '-') {
+            if (optarg == NULL || optarg[0] == '-') {
                 r_missing = true;
             } else {
-                replace = argv[++i];
+                replace = optarg;
             }
         }
 
-        else if (strcmp(argv[i], "-l") == 0) {
+        else if (opt == 'l') {
 
             if (l_flag) return DUPLICATE_ARGUMENT;
             l_flag = true;
 
-            if (i + 1 >= argc - 2 || argv[i + 1][0] == '-') {
+            if (optarg == NULL || optarg[0] == '-') {
                 l_missing = true;
             } else {
-                line_range = argv[++i];
+                line_range = optarg;
             }
         }
 
-        else if (strcmp(argv[i], "-w") == 0) {
+        else if (opt == 'w') {
 
             if (w_flag) return DUPLICATE_ARGUMENT;
             w_flag = true;
 
             wildcard = true;
         }
+
+        else if (opt == ':') {
+
+            if (optopt == 's') {
+                if (s_flag) return DUPLICATE_ARGUMENT;
+                s_flag = true;
+                s_missing = true;
+            }
+
+            else if (optopt == 'r') {
+                if (r_flag) return DUPLICATE_ARGUMENT;
+                r_flag = true;
+                r_missing = true;
+            }
+
+            else if (optopt == 'l') {
+                if (l_flag) return DUPLICATE_ARGUMENT;
+                l_flag = true;
+                l_missing = true;
+            }
+        }
+
+        // ignore unknown options and their behavior silently
     }
 
     // 3. check input file
